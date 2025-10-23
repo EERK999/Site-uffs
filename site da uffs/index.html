@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Projeto de robótica aplicada ao campo — feira de ciências UFFS" />
+  <title>Robótica no Campo — Feira de Ciências UFFS</title>
+
+  <!-- Fontes -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent: #2b8a3e;
+      --muted: rgba(255,255,255,0.85);
+      --glass-bg: rgba(255,255,255,0.10);
+      --glass-border: rgba(255,255,255,0.12);
+      --text-strong: rgba(10,10,10,0.9);
+      --card-radius: 16px;
+      --glass-blur: 8px;
+      --shadow: 0 8px 30px rgba(2,6,23,0.45);
+      --glass-elev: 0 6px 18px rgba(2,6,23,0.28);
+      --max-width: 1200px;
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Poppins', 'Helvetica Neue', Arial;
+      -webkit-font-smoothing:antialiased;
+      color:var(--text-strong);
+      background: url('imagens/fundo.jpg') center/cover fixed no-repeat;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      min-height:100vh;
+      overflow-y:auto;
+    }
+
+    .wrap{
+      width:calc(100% - 48px);
+      max-width:var(--max-width);
+      margin:48px auto;
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:16px;
+      align-items:start;
+    }
+
+    header.site-header{
+      grid-column: 1 / -1;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      backdrop-filter:blur(var(--glass-blur));
+      background:var(--glass-bg);
+      border:1px solid var(--glass-border);
+      border-radius:var(--card-radius);
+      padding:20px 32px;
+      box-shadow:var(--shadow);
+    }
+
+    header h1{
+      font-family:'Orbitron',sans-serif;
+      font-weight:700;
+      font-size:1.8rem;
+      margin:0;
+      color:white;
+    }
+
+    header nav a{
+      color:white;
+      text-decoration:none;
+      font-weight:600;
+      margin:0 12px;
+      transition:opacity .3s ease;
+    }
+    header nav a:hover{opacity:0.7;}
+
+    .search-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      padding: 10px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .search-btn:hover { transform: translateY(-2px); background: rgba(255,255,255,0.18); }
+
+    .glass-card{
+      backdrop-filter:blur(var(--glass-blur));
+      background:var(--glass-bg);
+      border:1px solid var(--glass-border);
+      border-radius:var(--card-radius);
+      box-shadow:var(--glass-elev);
+      padding:28px;
+      color:var(--muted);
+      transition: transform .3s ease, box-shadow .3s ease;
+      margin:0;
+    }
+
+    .glass-card h2{ color:white; font-family:'Poppins',sans-serif; font-weight:600; }
+    .glass-card p{ color:#eaeaea; line-height:1.6; }
+
+    .glass-card:hover{
+      transform:translateY(-4px);
+      box-shadow:0 10px 40px rgba(0,0,0,0.4);
+    }
+
+    footer{
+      grid-column:1 / -1;
+      text-align:center;
+      padding:24px;
+      color:white;
+      font-size:.9rem;
+      opacity:.8;
+    }
+
+    .btn{
+      background:var(--accent);
+      color:white;
+      padding:10px 20px;
+      border:none;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      transition:background .3s ease;
+    }
+    .btn:hover{background:#37a84f;}
+
+    .col-left {
+        display: flex;
+        flex-direction: column;
+        gap: 30px; /* Aumente esse valor conforme quiser (ex: 24px, 30px) */
+        }
+    /* coluna direita ajustada */
+    .col-right {
+      grid-column: 2;
+      display: flex;
+      flex-direction: column;
+    }
+    .col-right .glass-card + .glass-card {
+      margin-top: 5px;
+    }
+
+    /* === CHAT FULLSCREEN & BALÕES === */
+    .modal.fullscreen {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(10px);
+      justify-content: center;
+      align-items: center;
+      z-index: 3000;
+      padding: 20px;
+    }
+
+    .chat-container {
+      position: relative;
+      width: 98%;
+      max-width: 1000px;
+      height: 92%;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+
+    .chat-header {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding-bottom:8px;
+      border-bottom:1px solid rgba(255,255,255,0.03);
+    }
+    .chat-header h2 { color:white; margin:0; font-size:1.1rem; }
+
+    #chatMessages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: linear-gradient(180deg, rgba(43,138,62,0.95), rgba(43,138,62,0.85));
+      color: white;
+      border-bottom-right-radius: 6px;
+    }
+
+    .message.ai {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.06);
+      color: white;
+      border-bottom-left-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .message .meta {
+      display:block;
+      font-size:0.78rem;
+      opacity:0.8;
+      margin-bottom:6px;
+    }
+
+    .typing {
+      font-weight:700;
+      letter-spacing:2px;
+      opacity:0.95;
+    }
+
+    .dots {
+      display:inline-block;
+      width:36px;
+      text-align:left;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      align-items:center;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(255,255,255,0.06);
+      color: white;
+      outline: none;
+      font-size:1rem;
+    }
+
+    .input-area button {
+      background: var(--accent);
+      border: none;
+      color: white;
+      border-radius: 12px;
+      padding: 10px 18px;
+      cursor: pointer;
+      font-weight:600;
+      transition: background 0.2s ease, transform 0.12s ease;
+    }
+    .input-area button:hover { background:#37a84f; transform: translateY(-2px); }
+
+    .close-btn {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+
+    /* responsivo tweaks */
+    @media (max-width: 700px) {
+      .message { max-width: 92%; }
+      .chat-container { padding: 12px; height: 96%; }
+      .input-area input { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <header class="site-header">
+      <h1>Robótica no Campo e Seus Benefícios🌿🌾🌼</h1>
+      <nav>
+        <button class="search-btn" id="openChatBtnHeader">Tire suas dúvidas...ㅤㅤㅤㅤㅤㅤ🔍</button>
+      </nav>
+    </header>
+
+        <!-- Coluna Esquerda -->
+    <div class="col-left">
+    <section class="glass-card">
+        <h2>Tracker Solar ☀️</h2>
+        <p>Um tracker solar, também conhecido como seguidor solar, é um dispositivo que otimiza a captação de energia ao ajustar a posição dos paineis solares para seguir a trajetória do sol ao longo do dia.</p>
+        <p>Essa tecnologia aumenta significativamente a eficiência de um sistema fotovoltaico em comparação com as estruturas fixas.</p>
+        <p>A principal vantagem é o aumento significativo na produção de eletricidade, que pode variar de 25% a 45% em comparação com sistemas fixos.</p>
+    </section>
+
+    <section class="glass-card">
+        <h2>Cisterna Automática 💧</h2>
+        <p>Um sistema de captação de água da chuva com cisterna, que opera de forma automática, é uma solução sustentável e cada vez mais inteligente para o aproveitamento de recursos hídricos.</p>
+        <p>Ele é projetado para coletar, armazenar e disponibilizar a água da chuva de maneira eficiente, sem a necessidade de intervenção manual constante.</p>
+        <p>ㅤㅤ</p>
+        <p>ㅤㅤ</p>
+        <p>ㅤㅤ</p>
+        <p>ㅤㅤ</p>
+    </section>
+    </div>
+
+    <!-- Coluna Direita -->
+    <div class="col-right">
+    <section class="glass-card">
+        <h2>Rega Automática ⛲</h2>
+        <p>Um sistema de rega automática que combina um sensor de umidade do solo com a água coletada por uma cisterna representa uma solução de alta eficiência e sustentabilidade.</p>
+        <p>Ele irriga plantas, jardins ou lavouras apenas quando necessário, utilizando um recurso hídrico gratuito e renovável.</p>
+    </section>
+
+    <section class="glass-card">
+        <h2>Reuso da Água 💧</h2>
+        <p>A água que as plantas não absorvem e que escoa pela terra não é perdida. Ela é cuidadosamente coletada e preparada para completar seu ciclo sendo filtrada e oferecida de forma inovadora e higiênica aos animais.</p>
+        <p>Um sensor infravermelho posicionado no cocho detecta a aproximação de um animal e abre a tampa; quando o animal se afasta, a tampa volta a fechar, evitando contaminação.</p>
+    </section>
+
+    <section class="glass-card">
+        <h2>Displays 🖥️</h2>
+        <p>Para que um sistema autônomo seja verdadeiramente útil, ele precisa ser transparente. Esta central de comando, composta por displays digitais, é o cérebro visível da maquete.</p>
+        <p>Ela traduz as decisões eletrônicas tomadas a cada segundo em informações claras e instantâneas, permitindo o monitoramento completo de todos os subsistemas vitais.</p>
+    </section>
+
+    <section class="glass-card">
+        <h2>Estufa Inteligente 🌱</h2>
+        <p>Uma estufa é uma estrutura com cobertura e paredes transparentes (geralmente de vidro ou plástico), projetada para cultivar plantas em um ambiente controlado.</p>
+        <p>Podendo cultivar plantas em ambientes diferentes de seu ambiente de origem (Ex: cultivando uma planta de frio em uma região de calor).</p>
+        <p>Quando o sol intenso ou o calor do dia elevam a temperatura interna acima do limite máximo configurado (acima de 27°C), o sistema de resfriamento com ventoinhas de exaustão é ativado para proteger as plantas do estresse térmico.</p>
+        <p>Em dias frios ou no inverno, quando a temperatura interna cai abaixo do limite mínimo configurado (abaixo de 23°C), o sistema de aquecimento com luzes incandescentes entra em ação para evitar que as plantas sofram com o frio.</p>
+    </section>
+    </div>
+
+    <!-- Agradecimento -->
+    <section class="glass-card agradecimento" style="grid-column: 1 / -1; background: rgba(43,138,62,0.15); border: 1px solid rgba(43,138,62,0.25); box-shadow: 0 8px 24px rgba(43,138,62,0.25);">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;">
+        <div style="flex:1;min-width:260px;">
+          <h2 style="color:white;">Agradecimento</h2>
+          <p style="color:#e6f4e9;">Este projeto foi desenvolvido com apoio e incentivo da 
+            <strong>Universidade Federal da Fronteira Sul (UFFS)</strong>, que oferece espaço, infraestrutura e orientação
+            para iniciativas científicas e tecnológicas que integram inovação e sustentabilidade.</p>
+          <p style="color:#c9e7d3;">Agradecemos à instituição pela oportunidade de apresentar este trabalho
+            na Feira de Ciências e pela contribuição ao desenvolvimento acadêmico, tecnológico e social da região.</p>
+        </div>
+        <div style="flex-shrink:0;text-align:center;">
+          <img src="imagens/Universidade_Federal_da_Fronteira_Sul_-_UFFS_-_Assinatura_visual_com_fundo_verde_-_Fev._2017_-_Identidade_visual.png"
+              alt="Logo da Universidade Federal da Fronteira Sul"
+              style="height:100px;width:auto;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.25);background:rgba(255,255,255,0.1);padding:6px;">
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      &copy; 2025 Projeto Robótica no Campo — Feira de Ciências UFFS
+    </footer>
+
+  </div>
+
+  <!-- CHAT FULLSCREEN -->
+  <div id="chatModal" class="modal fullscreen" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="chat-container glass-card" role="document">
+      <button class="close-btn" id="closeChatBtn" aria-label="Fechar chat">&times;</button>
+      <div class="chat-header">
+        <h2>Assistente Virtual</h2>
+      </div>
+
+      <div id="chatMessages" aria-live="polite"></div>
+
+      <div class="input-area">
+        <input type="text" id="userInput" placeholder="Digite sua pergunta..." aria-label="Digite sua pergunta" />
+        <button id="sendBtn" aria-label="Enviar pergunta">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+<!-- JSON EMBUTIDO -->
+<script id="projeto-data" type="application/json">
+{
+  "titulo": "Robótica no Campo",
+  "descricao": "Projeto interdisciplinar que integra robótica, automação e sustentabilidade para otimizar recursos naturais e energéticos no meio rural. Desenvolvido por estudantes da Universidade Federal da Fronteira Sul (UFFS).",
+  "integrantes": [
+    "Murilo Martini Bech",
+    "Erik Emanoel Rocha Kailer",
+    "Lara Rosa Ferri",
+    "Valentim Mota Lorette"
+  ],
+  "orientacao": {
+    "instituicao": "Universidade Federal da Fronteira Sul (UFFS)",
+    "campus": "Chapecó - SC",
+    "agradecimento": "A UFFS apoia o desenvolvimento científico e tecnológico sustentável, oferecendo estrutura e orientação para projetos que unem inovação, educação e impacto social."
+  },
+  "objetivos": [
+    "Demonstrar a aplicação prática da robótica em sistemas agrícolas sustentáveis.",
+    "Otimizar o uso de água e energia por meio de sensores e automação inteligente.",
+    "Reduzir desperdícios em pequenas propriedades rurais com tecnologia acessível.",
+    "Integrar aprendizado tecnológico à preservação ambiental e à educação científica."
+  ],
+  "tecnologias": [
+    "Arduino UNO e Nano",
+    "Sensores de umidade do solo",
+    "Sensores de temperatura e luminosidade",
+    "Servomotores e motores de passo",
+    "Painéis solares e controladores de carga",
+    "Displays LCD e OLED para monitoramento",
+    "Módulos de relé, transistores e resistores",
+    "Inteligência artificial generativa (Google Gemini)"
+  ],
+  "sistemas": {
+    "tracker_solar": {
+      "titulo": "Tracker Solar",
+      "descricao": "O tracker solar ajusta automaticamente a posição dos painéis fotovoltaicos ao longo do dia.",
+      "funcionamento": "Utiliza sensores de luminosidade (LDRs) que comparam a intensidade da luz em pares opostos. O Arduino processa essa diferença e movimenta os servomotores para manter o ângulo ideal de captação solar.",
+      "beneficio": "Aumenta a eficiência energética em até 45%, garantindo máxima produção elétrica durante o dia."
+    },
+    "cisterna_automatica": {
+      "titulo": "Cisterna Automática",
+      "descricao": "Sistema autônomo de captação e armazenamento de água da chuva.",
+      "funcionamento": "A água é coletada e direcionada à cisterna. Sensores de nível monitoram o volume e acionam válvulas ou bombas quando necessário. O sistema evita transbordamentos e controla o uso da água de forma automatizada.",
+      "beneficio": "Garante o aproveitamento sustentável da água da chuva para irrigação e reuso."
+    },
+    "rega_automatica": {
+      "titulo": "Rega Automática",
+      "descricao": "Sistema de irrigação inteligente que integra sensores de umidade e a cisterna automática.",
+      "funcionamento": "Quando o sensor detecta solo seco, o Arduino ativa a bomba da cisterna. A irrigação cessa automaticamente quando a umidade ideal é atingida, economizando água e energia.",
+      "beneficio": "Irrigação eficiente e autônoma, adaptada às condições do solo."
+    },
+    "reuso_agua": {
+      "titulo": "Reuso da Água",
+      "descricao": "Sistema que reutiliza a água drenada do solo para abastecimento de animais.",
+      "funcionamento": "A água excedente é filtrada e direcionada a um reservatório. Um sensor infravermelho detecta a aproximação de um animal e aciona um servo para abrir a tampa do cocho, fechando automaticamente após o uso.",
+      "beneficio": "Mantém o ciclo hídrico fechado e evita contaminação."
+    },
+    "displays": {
+      "titulo": "Displays de Monitoramento",
+      "descricao": "Central de exibição que apresenta dados dos sensores e status dos sistemas.",
+      "funcionamento": "O Arduino envia informações em tempo real sobre temperatura, umidade, energia gerada, nível da cisterna e estado dos atuadores para os displays digitais.",
+      "beneficio": "Permite o acompanhamento visual e didático do funcionamento completo do projeto."
+    },
+    "estufa_inteligente": {
+      "titulo": "Estufa Inteligente",
+      "descricao": "Ambiente controlado para cultivo de plantas sensíveis.",
+      "funcionamento": "Sensores internos de temperatura e umidade monitoram o ambiente. Se a temperatura ultrapassar 27°C, ventoinhas são ligadas; se cair abaixo de 23°C, lâmpadas incandescentes são ativadas automaticamente.",
+      "beneficio": "Cria um ambiente ideal para o crescimento de plantas o ano todo."
+    }
+  },
+  "impacto_social": "O projeto promove o uso sustentável de recursos naturais e introduz a robótica no cotidiano agrícola, aproximando jovens da tecnologia e incentivando a inovação no campo.",
+  "ano": 2025,
+  "feira": "Feira de Ciências da Universidade Federal da Fronteira Sul (UFFS)"
+}
+</script>
+
+<!-- SCRIPT DO CHAT IA - Google Gemini 2.5 Flash -->
+<script>
+  const API_KEY = "AIzaSyD41_8cNOiCAPF8wUpR1xGa4WPJT4yD9Kw"; // cole sua chave aqui
+  const MODEL = "gemini-2.5-flash";
+
+  const chatModal = document.getElementById("chatModal");
+  const chatMessages = document.getElementById("chatMessages");
+  const userInput = document.getElementById("userInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const openBtns = document.querySelectorAll("#openChatBtn, #openChatBtnHeader, .search-btn");
+  const closeChatBtn = document.getElementById("closeChatBtn");
+
+  // Carrega JSON do projeto
+  let projetoData = {};
+  try {
+    projetoData = JSON.parse(document.getElementById("projeto-data").textContent);
+    console.log("JSON do projeto carregado:", projetoData);
+  } catch (err) {
+    console.error("Erro ao carregar dados do projeto:", err);
+  }
+
+  // Abrir e fechar o chat
+  openBtns.forEach(btn => btn.addEventListener("click", () => {
+    chatModal.style.display = "flex";
+    userInput.focus();
+  }));
+  closeChatBtn.addEventListener("click", () => chatModal.style.display = "none");
+
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape") chatModal.style.display = "none";
+    if (e.key === "Enter" && document.activeElement === userInput) sendMessage();
+  });
+
+  sendBtn.addEventListener("click", sendMessage);
+
+  // Envia mensagem ao modelo Gemini
+  async function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+
+    appendMessage("user", text);
+    userInput.value = "";
+
+    const thinkingBubble = appendMessage("ai", "digitando", true);
+    animateDots(thinkingBubble);
+
+    const contexto = `
+Você é o assistente virtual do projeto "Robótica no Campo".
+Use os dados abaixo (em formato JSON) como base de conhecimento.
+Responda em português, de forma didática, clara e completa.
+
+${JSON.stringify(projetoData, null, 2)}
+
+Pergunta do usuário: ${text}
+`;
+
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: contexto }] }]
+          })
+        }
+      );
+
+      const data = await res.json();
+      if (data.error) {
+        stopDots(thinkingBubble, `⚠️ Erro da API: ${data.error.message}`);
+        console.error("Erro da API:", data.error);
+        return;
+      }
+
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "⚠️ A IA não retornou resposta.";
+      stopDots(thinkingBubble, reply);
+    } catch (err) {
+      stopDots(thinkingBubble, "⚠️ Erro de conexão com a IA.");
+      console.error("Erro:", err);
+    }
+  }
+
+  // Controle das mensagens e animação
+  function appendMessage(sender, text, temp = false) {
+    const msg = document.createElement("div");
+    msg.className = `message ${sender}`;
+    msg.innerHTML = sender === "ai" && text === "digitando"
+      ? "<span class='dots'></span>"
+      : text;
+    chatMessages.appendChild(msg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return msg;
+  }
+
+  let dotInterval;
+  function animateDots(el) {
+    let dots = 0;
+    dotInterval = setInterval(() => {
+      dots = (dots + 1) % 4;
+      el.innerHTML = "IA digitando" + ".".repeat(dots);
+    }, 400);
+  }
+
+  function stopDots(el, finalText) {
+    clearInterval(dotInterval);
+    el.innerHTML = finalText;
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+</script>
+
+</body>
+</html>
